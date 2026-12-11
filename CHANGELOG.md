@@ -7,6 +7,17 @@ README's [Versioning and compatibility](README.md#versioning-and-compatibility)
 section — the on-disk patch/bundle format makes no compatibility
 promise between pre-`1.0.0` releases.
 
+## [0.2.1] - 2026-12-11
+
+### Changed
+
+- Bumped `github.com/sandgorgon/9p` to v0.12.2. Over 9P2000.u (a repo
+  found through a 9sh namespace), a lookup that fails deep in a path
+  now says why: taking the ref lock in a directory 9vcs may not search
+  reports permission denied instead of a missing directory. It was
+  already reported as a failure, not as lock contention; only the
+  message changes. No other change.
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed
