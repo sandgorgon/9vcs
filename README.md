@@ -10,6 +10,13 @@ This document is the practical "how do I actually use it" guide.
 No GitHub-shaped vocabulary here: there's no clone/push/pull/fork/PR.
 See [Vocabulary](#vocabulary-cheat-sheet) below for the equivalents.
 
+New to 9vcs? Start with [Quickstart: working alone](#quickstart-working-alone),
+then [Working with a team](#working-with-a-team). Every command and
+flag is in [docs/COMMANDS.md](docs/COMMANDS.md) (or `9vcs help`), and
+[PLAN.md](PLAN.md) has the design. Changes are in the
+[CHANGELOG](CHANGELOG.md); to work on 9vcs itself, read
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Requirements
 
 - Go 1.26.5 or later.
@@ -324,26 +331,14 @@ in `<path>`", the same idea as `git -C`.
 
 ## Full command reference
 
-Run `9vcs help` for the complete, current list with exact flags — this
-document sticks to walkthroughs so it doesn't drift out of sync with
-that.
+[docs/COMMANDS.md](docs/COMMANDS.md) lists every command and flag. It is
+generated from `9vcs help`, so the two always match; this document
+sticks to walkthroughs.
 
 ## Contributing to 9vcs itself
 
-This is about developing the `9vcs` codebase on GitHub — a separate
-thing from using the `9vcs` tool with your own team, described above.
-
-Trunk-based, short-lived branches:
-
-- `master` is always releasable. Nobody pushes to it directly — even
-  repo admins are blocked, by branch protection, not just convention.
-- Branch, make a focused change, open a pull request. Keep it small and
-  short-lived rather than letting it drift from `master`.
-- CI (build, `vet`, `gofmt`, `go test -race`) has to pass before a PR
-  can merge — see [.github/workflows/ci.yml](.github/workflows/ci.yml).
-- Merging is squash-only, and the branch is deleted automatically once
-  it lands — `master`'s history stays one squashed commit per PR, no
-  merge commits.
+Developing the `9vcs` codebase, as opposed to using the tool: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Versioning and compatibility
 
@@ -365,3 +360,30 @@ what's actually shipped in each release.
 snapshots, the union-filesystem workspace model, the peer-to-peer trust
 model, and the reasoning behind every scope decision (including what was
 deliberately left out and why).
+
+<!-- 9-family:start (the same text is in every 9-family README; edit all of them together) -->
+## The 9 family
+
+This repository is one of a set of programs and libraries that bring
+Plan 9's ideas (everything is a file, a per-process namespace built
+with `bind`, and the 9P protocol between programs and machines) to an
+ordinary Linux or macOS terminal. Each one is useful alone.
+
+| Repository | What it is |
+|---|---|
+| [9sh](https://github.com/sandgorgon/9sh) | A login shell with a per-process namespace and the kyu scripting language. The others meet in its namespace. **Start here.** |
+| [9mux](https://github.com/sandgorgon/9mux) | A terminal multiplexer whose panes can also browse a 9P server: files, 9sh's jobs, its history. |
+| [9ed](https://github.com/sandgorgon/9ed) | A text editor that shows a file as cards (functions, sections) and reads and writes through 9sh's namespace. |
+| [9vcs](https://github.com/sandgorgon/9vcs) | Version control for a small team, built on 9P, with no hosting platform. |
+| [9ramfs](https://github.com/sandgorgon/9ramfs) | An in-memory 9P file server: scratch space to bind into 9sh or share with another machine. |
+| [9p](https://github.com/sandgorgon/9p) | The Go library for the 9P protocol that all of them use (client, server, namespaces), plus the small `9pc` and `9ps` tools. |
+| [9auth](https://github.com/sandgorgon/9auth) | The Go library for the identity and peer trust they share for mutual TLS between machines. |
+| [tui](https://github.com/sandgorgon/tui) | The Go terminal-UI library that 9sh, 9mux and 9ed are drawn with. |
+
+**Getting started:** install 9sh first and read its
+[guide](https://github.com/sandgorgon/9sh/blob/master/docs/guide.md),
+then add the others as you need them. Use the latest release of each:
+they talk to each other over 9P, and not every mix of old and new
+releases works together (9vcs v0.2, for example, needs 9sh v0.24.0 or
+later to find a repository through 9sh's namespace).
+<!-- 9-family:end -->

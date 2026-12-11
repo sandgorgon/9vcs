@@ -7,6 +7,24 @@ README's [Versioning and compatibility](README.md#versioning-and-compatibility)
 section — the on-disk patch/bundle format makes no compatibility
 promise between pre-`1.0.0` releases.
 
+## [Unreleased]
+
+### Added
+
+- [docs/COMMANDS.md](docs/COMMANDS.md), every command and flag,
+  generated from `9vcs help` (a test keeps the two the same), and
+  [CONTRIBUTING.md](CONTRIBUTING.md). The README points new users at
+  the quickstart and describes the rest of the 9 family.
+
+### Changed
+
+- `9vcs version` reports the module version for a `go install` build
+  instead of `dev`.
+- `9vcs help`'s descriptions line up in one column.
+- Bumped `github.com/sandgorgon/9p` to v0.12.3 and
+  `github.com/sandgorgon/9auth` to v0.2.1. Neither changes how 9vcs
+  behaves.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed
