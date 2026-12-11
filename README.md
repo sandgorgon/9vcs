@@ -384,14 +384,10 @@ ordinary Linux or macOS terminal. Each one is useful alone.
 [guide](https://github.com/sandgorgon/9sh/blob/master/docs/guide.md),
 then add the others as you need them.
 
-**Versions that work together.** They talk to each other over 9P, and
-not every mix of old and new releases works (9vcs v0.2, for example,
-needs 9sh v0.24.0 or later to find a repository through 9sh's
-namespace). This set is tested together: 9ramfs's end-to-end tests
-run 9sh, 9ed, `9pc` and 9vcs's storage against 9ramfs at exactly these
-versions. 9mux, which runs without the others, is tested on its own.
-
-| 9sh | 9ed | 9mux | 9vcs | 9ramfs | 9p (`9pc`, `9ps`) | 9auth | tui |
-|---|---|---|---|---|---|---|---|
-| v0.26.1 | v0.19.0 | v0.6.4 | v0.2.2 | v0.1.2 | v0.12.3 | v0.2.1 | v0.20.0 |
+**Versions that work together.** Use the latest release of each, and
+upgrade them together: they talk to each other over 9P, and not every
+mix of old and new releases works. When a release needs a newer version
+of another, its changelog says so. The exact versions last tested
+together are in
+[9ramfs's end-to-end tests](https://github.com/sandgorgon/9ramfs/blob/develop/e2e/go.mod).
 <!-- 9-family:end -->

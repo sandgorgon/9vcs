@@ -55,9 +55,11 @@ the people who install it:
 - **Check what users will see.** A change to how something looks is
   checked on screen, in both light and dark terminals, before its
   release, not only by tests.
-- **After a release,** update the tested set of versions in the README's
-  "The 9 family" section (in every repository) and 9ramfs's end-to-end
-  test pins, and run those tests.
+- **After a release,** update the versions in 9ramfs's `e2e/go.mod` and
+  run its end-to-end tests. That file is the one record of which versions
+  were tested together, so don't repeat them in a README.
+- **Say when a release needs a newer sibling,** in its CHANGELOG entry:
+  which one, and from what version.
 <!-- 9-release-policy:end -->
 
 ## Before you send a pull request
