@@ -31,6 +31,35 @@ Trunk-based, short-lived branches:
   pull request, then a tag `vX.Y.Z` on `master` builds the binaries and
   publishes the release.
 
+<!-- 9-release-policy:start (the same text is in every 9-family CONTRIBUTING; edit all of them together) -->
+## When to release
+
+This repository is one of the [9 family](README.md#the-9-family),
+which releases by one policy, so a release always means something to
+the people who install it:
+
+- **Keep the development branch current; release for users.**
+  Dependency bumps, test pins and documentation can land at any time.
+  A release is tagged only for a change this project's users would
+  notice: a feature, a fix, a breaking change, or a fix in a dependency
+  that reaches them. A change that is only a dependency bump or only
+  documentation waits for the next real release. (Go builds with the
+  newest version of a library that anything requires, so a program
+  needn't be released just to use a newer library.)
+- **Batch.** Let changes collect, and release related repositories
+  together, as one set, rather than one release per change.
+- **Make breaking changes stand out.** A change that can break a user's
+  setup or scripts goes first in its CHANGELOG entry, under
+  `### Breaking`, with the one line that fixes it. Group them into as
+  few releases as possible.
+- **Check what users will see.** A change to how something looks is
+  checked on screen, in both light and dark terminals, before its
+  release, not only by tests.
+- **After a release,** update the tested set of versions in the README's
+  "The 9 family" section (in every repository) and 9ramfs's end-to-end
+  test pins, and run those tests.
+<!-- 9-release-policy:end -->
+
 ## Before you send a pull request
 
 ```
