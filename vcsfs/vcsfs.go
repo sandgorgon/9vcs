@@ -359,7 +359,7 @@ func (d *dirFile) Read(ctx context.Context, offset int64, p []byte) (int, error)
 	for i, name := range names {
 		entries[i] = p9.Stat{Qid: p9.Qid{Type: p9.QTFILE}, Mode: 0o444, Name: name}
 	}
-	return server.MarshalDir(entries, offset, p)
+	return server.MarshalDirVersion(entries, offset, p, server.UnixFromContext(ctx))
 }
 
 func (d *dirFile) Write(ctx context.Context, offset int64, p []byte) (int, error) {
