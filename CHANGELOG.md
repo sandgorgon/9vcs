@@ -7,7 +7,7 @@ README's [Versioning and compatibility](README.md#versioning-and-compatibility)
 section — the on-disk patch/bundle format makes no compatibility
 promise between pre-`1.0.0` releases.
 
-## [Unreleased]
+## [0.2.2] - 2026-12-11
 
 ### Added
 
