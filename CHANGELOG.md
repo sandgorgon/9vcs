@@ -7,6 +7,28 @@ README's [Versioning and compatibility](README.md#versioning-and-compatibility)
 section — the on-disk patch/bundle format makes no compatibility
 promise between pre-`1.0.0` releases.
 
+## [0.2.0] - 2026-12-10
+
+### Changed
+
+- Bumped `github.com/sandgorgon/9p` to v0.12.1, whose 9P2000.u errors
+  carry an errno. **Its 9P2000.u wire format is not compatible with 9p
+  v0.11 and older**, so finding a repo through a 9sh namespace needs
+  9sh v0.24.0 or later (which also passes a remote server's errno
+  through the namespace). Plain 9P2000 (`sync` against `9vcs serve`)
+  is unaffected.
+- Taking the ref lock over 9P tells contention from failure: a server
+  error with an errno other than EEXIST (permission denied, disk full,
+  a missing directory, a reset connection) is reported at once,
+  instead of being retried until the lock deadline and then reported
+  as "held by another 9vcs process". A plain 9P2000 server sends no
+  errno, so every failure there is still treated as contention.
+
+### Fixed
+
+- `9vcs serve`'s directory listings were always encoded as plain
+  9P2000, so a 9P2000.u client could not decode them.
+
 ## [0.1.9] - 2026-09-29
 
 ### Added
