@@ -17,7 +17,7 @@ import (
 // dialDirfs serves root over an in-process 9P connection backed by
 // dirfs — exactly what 9sh's /local binding uses in production (see
 // PLAN.md decision #9) — and returns a client already Attach'd to it.
-func dialDirfs(t *testing.T, root string) *client.Client {
+func dialDirfs(t *testing.T, root string, opts ...client.Option) *client.Client {
 	t.Helper()
 	fs, err := dirfs.New(root)
 	if err != nil {
@@ -31,7 +31,7 @@ func dialDirfs(t *testing.T, root string) *client.Client {
 	srv := &server.Server{FS: fs}
 	go srv.Serve(ln)
 
-	c, err := client.Dial("tcp", ln.Addr().String())
+	c, err := client.Dial("tcp", ln.Addr().String(), opts...)
 	if err != nil {
 		t.Fatal(err)
 	}

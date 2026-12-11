@@ -21,7 +21,7 @@ import (
 
 // dialWith starts a server for fs with the given ConnContext permission
 // and returns a connected, attached client.
-func dialWith(t *testing.T, fs *FS, perm auth.Permission) *client.Client {
+func dialWith(t *testing.T, fs *FS, perm auth.Permission, opts ...client.Option) *client.Client {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -31,7 +31,7 @@ func dialWith(t *testing.T, fs *FS, perm auth.Permission) *client.Client {
 	srv := &server.Server{FS: fs, ConnContext: connContextFor(perm)}
 	go srv.Serve(ln)
 
-	c, err := client.Dial("tcp", ln.Addr().String())
+	c, err := client.Dial("tcp", ln.Addr().String(), opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -784,5 +784,33 @@ func TestRefCreateAlreadyExistsRejected(t *testing.T) {
 
 	if _, err := c.Create("refs/main", 0o644, p9.OWRITE); err == nil {
 		t.Error("expected Create on an already-existing ref to fail, matching normal 9P Tcreate semantics")
+	}
+}
+
+// TestListingsOverUnixExtensions: directory listings decode for a
+// 9P2000.u client as well as a plain one. They were always encoded as
+// plain 9P2000, which a .u client cannot decode.
+func TestListingsOverUnixExtensions(t *testing.T) {
+	fs, _ := newTestFSWithOffers(t)
+	if _, err := fs.Offers.Put(newSignedBundle(t)); err != nil {
+		t.Fatal(err)
+	}
+	for _, unix := range []bool{false, true} {
+		var opts []client.Option
+		if unix {
+			opts = append(opts, client.WithUnixExtensions())
+		}
+		c := dialWith(t, fs, auth.PermRead, opts...)
+		for _, dir := range []string{"/", "offers"} {
+			f, err := c.Open(dir, p9.OREAD)
+			if err != nil {
+				t.Fatalf(".u=%v: Open %s: %v", unix, dir, err)
+			}
+			stats, err := f.ReadDir()
+			f.Close()
+			if err != nil || len(stats) == 0 {
+				t.Errorf(".u=%v: ReadDir %s = %d entries, %v", unix, dir, len(stats), err)
+			}
+		}
 	}
 }

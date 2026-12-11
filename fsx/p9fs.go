@@ -4,11 +4,13 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path"
 	"strings"
+	"syscall"
 	"time"
 
 	p9 "github.com/sandgorgon/9p"
@@ -141,28 +143,34 @@ func (f *p9fs) mkdirAllFull(full string) error {
 
 // Lock creates p as an empty marker file, true exclusive-create.
 //
-// Every Create failure here is treated as contention (wrapping
-// os.ErrExist), unconditionally — not just when a follow-up Stat
-// happens to still find p present. An earlier version disambiguated
-// that way, but it's racy against exactly how this method is used:
-// withRefLock's critical sections are typically milliseconds, so by
-// the time a follow-up Stat runs, the original holder may already have
-// released the lock, leaving no way to tell "that failure was real
-// contention, now resolved" apart from "that failure was something
-// else" — base 9P2000 has no structured error code to fall back on
-// either (see PLAN.md's library facts). Observed live: exactly this
-// race turning legitimate, ordinary contention into a spurious hard
-// failure under concurrent load (repo.TestConcurrentSetLocalRefCASOnlyOneWinsOverP9FS).
-// Treating every failure as contention is safe because withRefLock's
-// own deadline already bounds a truly stuck case; the only cost is a
-// few retries within that window instead of an immediately precise
-// error for a genuinely different failure (e.g. the connection itself
-// dropping) — never a wrong answer, just a less specific one.
+// A failure that carries an errno is reported as it is: on a 9P2000.u
+// connection (9p v0.12 and later) the server's error says what went
+// wrong, so EEXIST, which satisfies errors.Is(err, os.ErrExist), is
+// contention, and anything else (EACCES, ENOSPC, a missing directory,
+// a reset connection) is a real failure that withRefLock returns at
+// once instead of retrying until its deadline and then blaming another
+// process.
+//
+// A failure with no errno, which is what a plain 9P2000 server sends,
+// is still treated as contention (wrapping os.ErrExist). Asking with a
+// follow-up Stat whether p exists is racy against how this method is
+// used: withRefLock's critical sections are typically milliseconds, so
+// by the time a follow-up Stat runs the holder may already have
+// released the lock, turning real contention into a spurious hard
+// failure (observed under concurrent load in
+// repo.TestConcurrentSetLocalRefCASOnlyOneWinsOverP9FS). Treating
+// those failures as contention is safe because withRefLock's deadline
+// bounds a stuck case; the cost is a less specific error, never a
+// wrong answer.
 func (f *p9fs) Lock(p string) error {
 	full := f.path(p)
 	file, err := f.c.CreateContext(context.Background(), full, 0o644, p9.OWRITE)
 	if err == nil {
 		return file.Close()
+	}
+	var errno syscall.Errno
+	if errors.As(err, &errno) {
+		return fmt.Errorf("%s: %w", full, err)
 	}
 	return fmt.Errorf("%s: %w", full, os.ErrExist)
 }
